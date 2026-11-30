@@ -47,6 +47,7 @@ class ReadTaskLogsIT {
      *   Then the content shows the "build" header and log first, then the "deploy" header with "(no log available)"
      *   And generatedAt is set
      *   And ANSI colour codes are removed
+     *   And every GitLab call, the log calls included, carried "Authorization: Bearer t0k"
      */
     @Test
     void whenReadingLogsThenJobsAggregatedInOrder() {
@@ -71,6 +72,8 @@ class ReadTaskLogsIT {
         assertFalse(content.contains("\u001B"), "ANSI escape codes must be removed");
         assertFalse(content.contains("section_start"), "GitLab section markers must be removed");
         assertTrue(response.jsonPath().get("generatedAt") != null);
+        assertTrue(stub.requests().stream().anyMatch(r -> r.path().equals(TRACE_OF_JOB_7)));
+        assertTrue(stub.requests().stream().allMatch(r -> ("Bearer " + DEFAULT_TOKEN).equals(r.authorization())));
     }
 
     /**

@@ -16,7 +16,7 @@ import java.util.function.Predicate;
 /**
  * Scriptable fake of the GitLab endpoints used by the executor, served by the JDK HTTP server.
  *
- * <p>Every request is recorded (method, path with query, body and the {@code PRIVATE-TOKEN} value) before it is
+ * <p>Every request is recorded (method, path with query, body and the {@code Authorization} value) before it is
  * answered. Responses are scripted per method and path: when several scripted routes match a request, the last one
  * registered wins, so a test can override a default. A path prefix matches the path itself and anything below it on a
  * segment boundary, so {@code /pipeline} does not match {@code /pipelines/42}.
@@ -47,7 +47,7 @@ public final class GitLabStub implements AutoCloseable {
     }
 
     /** One request received by the stub. {@code pathWithQuery} is the raw path, followed by {@code ?query} if any. */
-    public record Recorded(String method, String pathWithQuery, String body, String privateToken) {
+    public record Recorded(String method, String pathWithQuery, String body, String authorization) {
 
         public String path() {
             int query = pathWithQuery.indexOf('?');
@@ -154,7 +154,7 @@ public final class GitLabStub implements AutoCloseable {
                 pathWithQuery = pathWithQuery + "?" + query;
             }
             String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-            String token = exchange.getRequestHeaders().getFirst("PRIVATE-TOKEN");
+            String token = exchange.getRequestHeaders().getFirst("Authorization");
             Reply reply = answer(new Recorded(exchange.getRequestMethod(), pathWithQuery, body, token));
             exchange.getResponseHeaders().set("Content-Type", reply.contentType());
             if (reply.body().length == 0) {

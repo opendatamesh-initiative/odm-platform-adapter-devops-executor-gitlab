@@ -93,8 +93,8 @@ Example:
 ## Token
 
 - Header: `x-odm-token`. It is required on every call.
-- Token type: a project, group or personal access token with the **`api`** scope. The owner needs at least the **Developer** role, because it runs pipelines. A trigger token cannot read status or logs, and it cannot cancel.
-- The token is read from the header on each request, used for the GitLab calls of that request (as `PRIVATE-TOKEN`), and dropped. It is never stored, cached, logged, echoed in errors, or returned.
+- Token type: a project, group or personal access token, or an OAuth access token, with the **`api`** scope. The owner needs at least the **Developer** role, because it runs pipelines. A trigger token cannot read status or logs, and it cannot cancel.
+- The token is read from the header on each request, used for the GitLab calls of that request (as `Authorization: Bearer <token>`), and dropped. It is never stored, cached, logged, echoed in errors, or returned.
 
 ### Header lifecycle
 
@@ -106,7 +106,7 @@ The token passes through five hops before it reaches GitLab:
 | 2. Blindata agent to DevOps | `x-odm-<executorName>-executor-secret-token: <token value>` | The agent looks up the personal secret by name and type, decrypts it, and replaces the `x-odm-ag-` header with the value. |
 | 3. Inside DevOps | Cache entry `x-odm-token: <value>` for the executor and activity | DevOps keeps only the executor's secret headers, renames them to `x-odm-<secretType>`, and holds them in memory for `secrets-ttl`. Nothing is persisted. |
 | 4. DevOps to this executor | `x-odm-token: <value>` | DevOps attaches the header to every start, status, logs and cancel call. Only the executor named in the task receives it. After the TTL, calls go out without it. |
-| 5. This executor to GitLab | `PRIVATE-TOKEN: <value>` | The executor uses the token for this request only. |
+| 5. This executor to GitLab | `Authorization: Bearer <value>` | The executor uses the token for this request only. |
 
 The executor name (`gitlab` in the examples) is chosen by the administrator. It must be the same in the DevOps executor declaration, the agent's DevOps executor configuration, the descriptor tasks, and the header name.
 

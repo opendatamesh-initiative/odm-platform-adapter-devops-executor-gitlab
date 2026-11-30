@@ -50,7 +50,6 @@ import java.util.function.Supplier;
 @ApplicationScoped
 public class GitLabClientImpl implements GitLabClient {
 
-    private static final String PRIVATE_TOKEN = "PRIVATE-TOKEN";
     private static final String ACCEPT = "Accept";
     private static final String APPLICATION_JSON = "application/json";
     private static final String TEXT_PLAIN = "text/plain";
@@ -178,7 +177,7 @@ public class GitLabClientImpl implements GitLabClient {
     private HttpResponse<byte[]> getText(GitLabAccess access, String url) {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(REQUEST_TIMEOUT)
-                .header(PRIVATE_TOKEN, access.token())
+                .header(HttpHeader.AUTHORIZATION, HttpHeader.bearerAuth(access.token()).getValue())
                 .header(ACCEPT, TEXT_PLAIN)
                 .GET()
                 .build();
@@ -339,7 +338,7 @@ public class GitLabClientImpl implements GitLabClient {
     }
 
     private static List<HttpHeader> headers(GitLabAccess access, String accept) {
-        return List.of(new HttpHeader(PRIVATE_TOKEN, access.token()), new HttpHeader(ACCEPT, accept));
+        return List.of(HttpHeader.bearerAuth(access.token()), new HttpHeader(ACCEPT, accept));
     }
 
     private static String projectUrl(GitLabAccess access) {
