@@ -50,7 +50,7 @@ class StartTaskIT {
      *   Then GitLab receives a pipeline for ref "v1.2.0" with inputs env="prod" and replicas=3 as a number
      *   And the input "extra" is not sent
      *   And the response providerRunId is the GitLab pipeline id
-     *   And every GitLab call carried PRIVATE-TOKEN "t0k"
+     *   And every GitLab call carried "Authorization: Bearer t0k"
      */
     @Test
     void whenStartingWithParametersThenOnlyDeclaredInputsAreSentTyped() throws Exception {
@@ -75,7 +75,7 @@ class StartTaskIT {
         assertEquals("v1.2.0", inputsQuery.path("variables").path("r").asText());
 
         assertFalse(stub.requests().isEmpty());
-        assertTrue(stub.requests().stream().allMatch(r -> DEFAULT_TOKEN.equals(r.privateToken())));
+        assertTrue(stub.requests().stream().allMatch(r -> ("Bearer " + DEFAULT_TOKEN).equals(r.authorization())));
     }
 
     /**

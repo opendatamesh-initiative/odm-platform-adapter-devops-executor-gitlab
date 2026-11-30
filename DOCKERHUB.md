@@ -21,7 +21,7 @@ There is no `latest` tag: always pin a version.
 | Dependency | Required | Notes |
 | --- | --- | --- |
 | GitLab | Yes | GitLab.com or a self-managed instance, version 18.1 or later (pipeline inputs on the Pipelines API). Tested with 19.4. |
-| GitLab access token | Yes, on every call | Sent by the DevOps server in the `x-odm-token` header. A project, group or personal access token with the `api` scope, whose owner has at least the Developer role. Trigger tokens don't work. See [Token](https://github.com/opendatamesh-initiative/odm-platform-adapter-devops-executor-gitlab/blob/master/README.md#token). |
+| GitLab access token | Yes, on every call | Sent by the DevOps server in the `x-odm-token` header. A project, group or personal access token, or an OAuth access token, with the `api` scope, whose owner has at least the Developer role. Trigger tokens don't work. See [Token](https://github.com/opendatamesh-initiative/odm-platform-adapter-devops-executor-gitlab/blob/master/README.md#token). |
 | [DevOps server](https://hub.docker.com/r/opendatamesh/odm-platform-devops) | Yes | It calls the executor and sends it the token. See [DevOps configuration](#devops-configuration). |
 
 No database is needed.
